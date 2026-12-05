@@ -136,7 +136,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <main id="pro">
   <section id="p-hero"></section>
   <section id="p-projects" class="sec"><h2>Featured Projects</h2><div class="body"></div></section>
-  <section id="p-skills" class="sec"><h2>Tools And Skills</h2><div class="body"></div></section>
+  <section id="p-skills" class="sec"><h2>Tools  Skills</h2><div class="body"></div></section>
   <section id="p-about" class="sec"><h2>About Me</h2><div class="body"></div></section>
   <section id="p-contact" class="sec"><h2>Let's Connect</h2><div class="body"></div></section>
   <footer>Sarvesh K</footer>
@@ -151,8 +151,8 @@ const RESUME_URL="resume.pdf";            // PLACEHOLDER: place your resume file
 const CONTACT={email:"sarveshkandhasamy@gmail.com",linkedin:"https://www.linkedin.com/in/sarvesh-kandhasamy-597a21332 ",github:"https://github.com/sarvesh-ks/",phone:"+91 9363623180",whatsapp:"+91 9363623180",itch:"https://sarveshg1.itch.io/"}; // fill email + linkedin
 const LEARNING=[];                        // tool names listed here appear under "Currently learning"
 const PROJECTS=[
- {title:"Spark Car",cat:"3D Endless Driving Game",engine:"Unity",tools:["Unity","Unity Assets S"],platform:"Windows",desc:"A 3D driving game focused on endless driving and obstacle avoidance.",url:"https://sarveshg1.itch.io/spark-car",shots:["images/sparkcar.png"]},
- {title:"CubeRunnerWeb",cat:"3D Runner Game",engine:"",tools:[Unity],platform:"Web",desc:"An interactive 3D runner game developed for browser-based gameplay.",url:"https://sarveshg1.itch.io/cuberunnerweb",shots:[]}
+ {title:"Spark Car",cat:"3D Endless Driving Game",engine:"Unity",tools:["Unity","Unity Assets Store"],platform:"Windows",desc:"A 3D driving game focused on endless driving and obstacle avoidance.",url:"https://sarveshg1.itch.io/spark-car",shots:["images/sparkcar.png"]},
+ {title:"CubeRunnerWeb",cat:"3D Runner Game",engine:"",tools:["Unity"],platform:"Web",desc:"An interactive 3D runner game developed for browser-based gameplay.",url:"https://sarveshg1.itch.io/cuberunnerweb",shots:[]}
 ]; // shots: add paths like "assets/spark-car-1.png"
 const SKILLS=[
  {c:"Game Development",d:"Building playable worlds and mechanics.",t:["Unity","Unreal Engine"]},
@@ -174,7 +174,7 @@ const FIG=`<svg viewBox="0 0 260 340" role="img" aria-label="Pencil sketch of Sa
 const heroHTML=()=>`<div class="hero"><div><h1>SARVESH K</h1><p class="role">Game Developer | Game Designer | 3D Artist</p><p class="tag">Turning Ideas Into Interactive Experiences.</p><div class="row"><button class="btn pri" data-act="start">Start Exploring</button><button class="btn" data-act="projects">View Projects</button><a class="btn" href="${RESUME_URL}" target="_blank" rel="noopener">Resume</a></div><p class="hints"><span class="desk-only">Move with WASD or arrow keys. Press E to interact.</span><span class="touch-only">Use the on-screen pad. Tap objects to interact.</span> Prefer a normal page? Use the Portfolio switch.</p></div><div class="fig">${FIG}</div></div>`;
 
 /* ===== PANEL CONTENT (shared by Play + Portfolio modes) ===== */
-function cardHTML(p,i){return `<article class="card"><div>${shot(p,0)}</div><div class="cb"><h3>${p.title}</h3><p>${p.desc}</p><div class="chips"><span>${p.cat}</span><span>${p.platform}</span></div><p class="meta">Tools: ${p.tools.length?p.tools.join(", "):ph("Add tools")}</p><p class="meta">My contribution: ${p.contrib||ph("Add your contribution")}</p><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-proj="${i}">View Details</button></div></div></article>`}
+function cardHTML(p,i){return `<article class="card"><div>${shot(p,0)}</div><div class="cb"><h3>${p.title}</h3><p>${p.desc}</p><div class="chips"><span>${p.cat}</span><span>${p.platform}</span></div><p class="meta">Tools: ${p.tools.length?p.tools.join(", "):ph("Add tools")}</p><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-proj="${i}">View Details</button></div></div></article>`}
 const projectsHTML=()=>`<div class="grid">${PROJECTS.map(cardHTML).join("")}</div>`;
 function skillsHTML(){const grp=(label,learning)=>{const cs=SKILLS.map(s=>({...s,t:s.t.filter(x=>LEARNING.includes(x)===learning)})).filter(s=>s.t.length);return cs.length?`<p class="sub">${label}</p>`+cs.map(s=>`<div class="cat"><h3>${s.c}</h3><p>${s.d}</p><div class="tools">${s.t.map(t=>`<div class="tool"><span class="ico">${ico(t)}</span>${t}</div>`).join("")}</div></div>`).join(""):""};return grp("Tools I use",false)+grp("Currently learning",true)}
 const aboutHTML=()=>`<div class="two"><div class="fig">${FIG}</div><div><p>${INTRO}</p><p class="sub">Areas of interest</p><div class="chips"><span>Game development</span><span>Interactive experiences</span><span>3D design</span></div><p class="sub">Development interests</p><div class="chips"><span>Game engines</span><span>Visual design</span><span>Experimentation</span></div></div></div>`;
@@ -185,7 +185,7 @@ const PANELS={home:["Home",homeHTML],projects:["Projects",projectsHTML],skills:[
 let panelOpen=null,gi=0,gp=0;
 function openPanel(id){panelOpen=id;$("#ptitle").textContent=PANELS[id][0];$("#pbody").innerHTML=PANELS[id][1]();show()}
 function openProject(i){panelOpen="proj";gp=i;gi=0;const p=PROJECTS[i];$("#ptitle").textContent=p.title;
- $("#pbody").innerHTML=`<div class="gal">${p.shots.length>1?'<button class="btn" data-g="-1" aria-label="Previous screenshot">&lsaquo;</button>':""}<div style="flex:1" id="gshot">${shot(p,0)}</div>${p.shots.length>1?'<button class="btn" data-g="1" aria-label="Next screenshot">&rsaquo;</button>':""}</div><p style="margin-top:14px">${p.desc}</p><dl><dt>Category</dt><dd>${p.cat}</dd><dt>Engine</dt><dd>${p.engine||ph("Add engine")}</dd><dt>Tools</dt><dd>${p.tools.length?p.tools.join(", "):ph("Add tools")}</dd><dt>Platform</dt><dd>${p.platform}</dd><dt>My contribution</dt><dd>${p.contrib||ph("Add your contribution")}</dd></dl><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-act="projects">All projects</button></div>`;show()}
+ $("#pbody").innerHTML=`<div class="gal">${p.shots.length>1?'<button class="btn" data-g="-1" aria-label="Previous screenshot">&lsaquo;</button>':""}<div style="flex:1" id="gshot">${shot(p,0)}</div>${p.shots.length>1?'<button class="btn" data-g="1" aria-label="Next screenshot">&rsaquo;</button>':""}</div><p style="margin-top:14px">${p.desc}</p><dl><dt>Category</dt><dd>${p.cat}</dd><dt>Engine</dt><dd>${p.engine||ph("Add engine")}</dd><dt>Tools</dt><dd>${p.tools.length?p.tools.join(", "):ph("Add tools")}</dd><dt>Platform</dt><dd>${p.platform}</dd><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-act="projects">All projects</button></div>`;show()}
 function show(){resetInput();$("#veil").classList.add("on");$("#xbtn").focus();$("#pbody").scrollTop=0}
 function closePanel(){panelOpen=null;$("#veil").classList.remove("on")}
 
