@@ -11,6 +11,9 @@ html{-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--paper);color:var(--ink);font:clamp(15px,.3vw + 14px,17px)/1.55 var(--ui);overflow-x:hidden}
 body[data-mode=play]{overflow:hidden;height:100dvh}
+body[data-mode=pro]{overflow-y:auto;height:auto}
+body[data-mode=play] #pro{display:none}
+body[data-mode=pro] #play{display:none}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3{font-family:var(--hand);font-weight:700;margin:0;line-height:1.15}
 p{margin:0 0 .7em}
@@ -47,8 +50,7 @@ body[data-mode=pro] .seg{margin-left:0}
 @media(prefers-reduced-motion:no-preference){.d{stroke-dashoffset:1;animation:dr 1.3s ease forwards}.d:nth-child(2n){animation-delay:.25s}.d:nth-child(3n){animation-delay:.5s}}
 @keyframes dr{to{stroke-dashoffset:0}}
 /* play */
-#play{position:fixed;left:0;right:0;bottom:0;top:calc(var(--hh) + var(--sa))}
-body[data-mode=pro] #play{display:none}
+#play{position:fixed;left:0;right:0;bottom:0;top:calc(var(--hh) + var(--sa));background:var(--paper);z-index:10}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 #heroPlay{position:absolute;inset:0;overflow:auto;background:var(--paper);z-index:5;display:flex}
 #heroPlay .hero{margin:auto}
@@ -150,7 +152,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 <main id="pro">
   <section id="p-hero"></section>
   <section id="p-projects" class="sec"><h2>Featured Projects</h2><div class="body"></div></section>
-  <section id="p-skills" class="sec"><h2>Tools  Skills</h2><div class="body"></div></section>
+  <section id="p-skills" class="sec"><h2>Tools &amp; Skills</h2><div class="body"></div></section>
   <section id="p-about" class="sec"><h2>About Me</h2><div class="body"></div></section>
   <section id="p-contact" class="sec"><h2>Let's Connect</h2><div class="body"></div></section>
   <footer>Sarvesh K</footer>
@@ -162,7 +164,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:24px 16px 40px
 "use strict";
 /* ===== EDITABLE CONTENT ===== */
 const RESUME_URL="resume.pdf";            // PLACEHOLDER: place your resume file next to index.html
-const CONTACT={email:"sarveshkandhasamy@gmail.com",linkedin:"https://www.linkedin.com/in/sarvesh-kandhasamy-597a21332 ",github:"https://github.com/sarvesh-ks/",phone:"+91 9363623180",whatsapp:"+91 9363623180",itch:"https://sarveshg1.itch.io/"}; // fill email + linkedin
+const CONTACT={email:"sarveshkandhasamy@gmail.com",linkedin:"https://www.linkedin.com/in/sarvesh-kandhasamy-597a21332",github:"https://github.com/sarvesh-ks/",phone:"+91 9363623180",whatsapp:"919363623180",itch:"https://sarveshg1.itch.io/"}; // fill email + linkedin
 const LEARNING=[];                        // tool names listed here appear under "Currently learning"
 const PROJECTS=[
  {title:"Spark Car",cat:"3D Endless Driving Game",engine:"Unity",tools:["Unity","Unity Assets Store","C#"],platform:"Windows,web",desc:"A 3D driving game focused on endless driving and obstacle avoidance.",url:"https://sarveshg1.itch.io/spark-car",shots:["images/sparkcar.png","videos/Screen Recording 2026-12-06 152102.mp4"]},
@@ -220,7 +222,7 @@ const projectsHTML=()=>`<div class="grid">${PROJECTS.map(cardHTML).join("")}</di
 function skillsHTML(){const grp=(label,learning)=>{const cs=SKILLS.map(s=>({...s,t:s.t.filter(x=>LEARNING.includes(x)===learning)})).filter(s=>s.t.length);return cs.length?`<p class="sub">${label}</p>`+cs.map(s=>`<div class="cat"><h3>${s.c}</h3><p>${s.d}</p><div class="tools">${s.t.map(t=>`<div class="tool"><span class="ico">${ico(t)}</span>${t}</div>`).join("")}</div></div>`).join(""):""};return grp("Tools I use",false)+grp("Currently learning",true)}
 const aboutHTML=()=>`<div class="two"><div class="fig">${FIG}</div><div><p>${INTRO}</p><p class="sub">Areas of interest</p><div class="chips"><span>Game development</span><span>Interactive experiences</span><span>3D design</span></div><p class="sub">Development interests</p><div class="chips"><span>Game engines</span><span>Visual design</span><span>Experimentation</span></div></div></div>`;
 const IC={mail:'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',phone:'<path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2z"/>',wa:'<path d="M20 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1-3.5A8.5 8.5 0 1 1 20 11.5z"/><path d="M9 8c.5 3 2 4.5 5 5l1-1"/>',li:'<path d="M4 4h16v16H4zM8 10v7M8 7v.5M12 17v-7M12 13c0-4 5-4 5 0v4"/>',gh:'<circle cx="12" cy="12" r="9"/><path d="M9 20v-4c-3 1-4-2-5-2M15 20v-4c0-1 0-2 1-3 3 0 4-2 4-4-1-1-1-2-1-3-1 0-2 .5-3 1-2-.5-4-.5-6 0-1-.5-2-1-3-1 0 1 0 2-1 3 0 2 1 4 4 4 1 1 1 2 1 3v4"/>',it:'<path d="M5 9h14a3 3 0 0 1 3 3l-1 5a2 2 0 0 1-3.5 1L15 16H9l-1.5 2A2 2 0 0 1 4 17l-1-5a3 3 0 0 1 3-3zM8 11v3M6.5 12.5h3M16 12h.1M18 13h.1"/>'};
-function contactHTML(){const L=(ic,name,val,href,hint)=>val?`<a class="lk" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${val}</small></span></a>`:`<div class="lk"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${ph(hint)}</small></span></div>`;return `<div class="links">${L("mail","Email",CONTACT.email,"mailto:"+CONTACT.email,"Add email in CONTACT.email")}${L("phone","Phone",CONTACT.phone,"tel:"+CONTACT.phone,"+91 9363623180")}${L("wa","WhatsApp",CONTACT.whatsapp,"https://wa.me/"+CONTACT.whatsapp,"+91 9363623180")}${L("li","LinkedIn",CONTACT.linkedin,CONTACT.linkedin,"Add URL in CONTACT.linkedin")}${L("gh","GitHub",CONTACT.github,CONTACT.github)}${L("it","Itch.io",CONTACT.itch,CONTACT.itch)}</div><div class="row"><button class="btn" data-act="gohome">Back to Home</button></div>`}
+function contactHTML(){const L=(ic,name,val,href,hint)=>val?`<a class="lk" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${val}</small></span></a>`:`<div class="lk"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${ph(hint)}</small></span></div>`;return `<div class="links">${L("mail","Email",CONTACT.email,"mailto:"+CONTACT.email,"Add email in CONTACT.email")}${L("phone","Phone",CONTACT.phone,"tel:"+CONTACT.phone,"+91 9363623180")}${L("wa","WhatsApp",CONTACT.phone,"https://wa.me/"+CONTACT.whatsapp,"+91 9363623180")}${L("li","LinkedIn",CONTACT.linkedin,CONTACT.linkedin,"Add URL in CONTACT.linkedin")}${L("gh","GitHub",CONTACT.github,CONTACT.github)}${L("it","Itch.io",CONTACT.itch,CONTACT.itch)}</div><div class="row"><button class="btn" data-act="gohome">Back to Home</button></div>`}
 const homeHTML=()=>`<div class="two"><div class="fig">${FIG}</div><div><p class="role">Game Developer | Game Designer | VR/AR Developer | 3D Artist</p><p class="tag">Turning Ideas Into Interactive Experiences.</p><p>Walk east to find my games, tools, story and contact links.</p><div class="row"><button class="btn pri" data-act="projects">View Projects</button><a class="btn" href="${CONTACT.itch}" target="_blank" rel="noopener">Itch.io</a><a class="btn" href="${RESUME_URL}" target="_blank" rel="noopener">Resume</a></div></div></div>`;
 const PANELS={home:["Home",homeHTML],projects:["Projects",projectsHTML],skills:["Skills",skillsHTML],about:["About",aboutHTML],contact:["Contact",contactHTML]};
 let panelOpen=null;
@@ -232,9 +234,9 @@ function closePanel(){panelOpen=null;$("#veil").classList.remove("on")}
 
 /* ===== MODE + ACTIONS ===== */
 let mode="play",started=false,paused=false;
-function setMode(m){mode=m;document.body.dataset.mode=m;$$(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));closePanel();if(m==="play")resize();else{paused=false;$("#pause").classList.remove("on");scrollTo(0,0)}}
+function setMode(m){mode=m;document.body.dataset.mode=m;$$(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));closePanel();if(m==="play"){resize()}else{paused=false;$("#pause").classList.remove("on");window.scrollTo(0,0)}}
 function startGame(){started=true;paused=false;$("#heroPlay").classList.add("hide");$("#play").classList.add("live");ui(true)}
-function goHome(){closePanel();if(mode==="pro")scrollTo({top:0});else if(started)walkTo(LOC[0].x,480)}
+function goHome(){closePanel();if(mode==="pro")window.scrollTo({top:0});else if(started)walkTo(LOC[0].x,480)}
 function act(a){
  if(a==="start"){closePanel();setMode("play");startGame()}
  else if(a==="close")closePanel();
