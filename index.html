@@ -87,7 +87,21 @@ body[data-mode=pro] #play{display:none}
 .cb{padding:16px;display:flex;flex-direction:column;flex:1}
 .cb h3{font-size:22px;margin-bottom:6px}
 .shot{display:grid;place-items:center;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(135deg,#fff 0 9px,#ececea 9px 10px);text-align:center;font-size:13px;color:var(--soft);padding:8px}
+img.shot,video.shot{padding:0;background:#111}
 .shot small{display:block;opacity:.8}
+/* carousel */
+.car{position:relative;overflow:hidden;border-bottom:2px solid var(--ink);background:#111}
+.car-track{display:flex;transition:transform .35s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.car-slide{flex:0 0 100%;width:100%;min-width:0}
+.car-slide .shot{border-bottom:0;display:block}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink);font:700 20px/1 var(--ui);cursor:pointer;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);transition:transform .1s}
+.car-btn:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
+.car-btn.prev{left:8px}
+.car-btn.next{right:8px}
+.car-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:6px;padding:4px 8px;background:rgba(255,255,255,.88);border:1.5px solid var(--ink);border-radius:99px}
+.car-dot{width:8px;height:8px;padding:0;border:1.5px solid var(--ink);border-radius:50%;background:#fff;cursor:pointer;transition:background .15s,transform .15s}
+.car-dot.on{background:var(--ink);transform:scale(1.2)}
+.gal .car{flex:1;border:2px solid var(--ink);border-radius:10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .chips span{border:1.5px solid var(--ink);border-radius:99px;padding:1px 10px;font-size:13px;background:#fff}
 .meta{font-size:14px;color:var(--soft);margin-bottom:4px}
@@ -151,9 +165,9 @@ const RESUME_URL="resume.pdf";            // PLACEHOLDER: place your resume file
 const CONTACT={email:"sarveshkandhasamy@gmail.com",linkedin:"https://www.linkedin.com/in/sarvesh-kandhasamy-597a21332 ",github:"https://github.com/sarvesh-ks/",phone:"+91 9363623180",whatsapp:"+91 9363623180",itch:"https://sarveshg1.itch.io/"}; // fill email + linkedin
 const LEARNING=[];                        // tool names listed here appear under "Currently learning"
 const PROJECTS=[
- {title:"Spark Car",cat:"3D Endless Driving Game",engine:"Unity",tools:["Unity","Unity Assets Store","C#"],platform:"Windows,web",desc:"A 3D driving game focused on endless driving and obstacle avoidance.",url:"https://sarveshg1.itch.io/spark-car",shots:["images/sparkcar.png"]},
+ {title:"Spark Car",cat:"3D Endless Driving Game",engine:"Unity",tools:["Unity","Unity Assets Store","C#"],platform:"Windows,web",desc:"A 3D driving game focused on endless driving and obstacle avoidance.",url:"https://sarveshg1.itch.io/spark-car",shots:["images/sparkcar.png","videos/d com logo.mp4"]},
  {title:"CubeRunnerWeb",cat:"3D Runner Game",engine:"Unity",tools:["Unity","C#"],platform:"Web",desc:"An interactive 3D runner game developed for browser-based gameplay.",url:"https://sarveshg1.itch.io/cuberunnerweb",shots:["images/598GKP.png"]}
-]; // shots: add paths like "assets/spark-car-1.png"
+]; // shots: add image or video paths like ["images/sparkcar.png", "videos/sparkcar-gameplay.mp4"]
 const SKILLS=[
  {c:"Game Development",d:"Building playable worlds and mechanics.",t:["Unity","Unreal Engine"]},
  {c:"3D Design",d:"Modelling and game-ready assets.",t:["Blender"]},
@@ -167,14 +181,41 @@ const INTRO="I'm a Computer Science and Design engineering student interested in
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ph=t=>`<span class="phtxt" title="Placeholder - edit in index.html">${t}</span>`;
-window.PH='<div class="shot">Screenshot placeholder<small>Add image paths to shots[]</small></div>';
-const shot=(p,i)=>p.shots[i]?`<img class="shot" src="${p.shots[i]}" alt="${p.title} screenshot ${i+1}" loading="lazy" onerror="this.outerHTML=PH">`:PH;
+window.PH='<div class="shot">Media placeholder<small>Add image/video paths to shots[]</small></div>';
+const isVid=u=>/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(u||"");
+const mediaItem=(p,i,ctrl=false)=>{
+  const src=p.shots[i];
+  if(!src)return PH;
+  if(isVid(src)){
+    return `<video class="shot" src="${src}" ${ctrl?"controls":"autoplay muted loop"} playsinline preload="metadata" onerror="this.outerHTML=PH"></video>`;
+  }
+  return `<img class="shot" src="${src}" alt="${p.title} media ${i+1}" loading="lazy" onerror="this.outerHTML=PH">`;
+};
+function carouselHTML(p,ctrl=false){
+  if(!p.shots||!p.shots.length)return PH;
+  if(p.shots.length===1)return mediaItem(p,0,ctrl);
+  const slides=p.shots.map((_,i)=>`<div class="car-slide">${mediaItem(p,i,ctrl)}</div>`).join("");
+  const dots=p.shots.map((_,i)=>`<button type="button" class="car-dot${i===0?" on":""}" data-c-to="${i}" aria-label="Slide ${i+1}"></button>`).join("");
+  return `<div class="car" data-idx="0" data-len="${p.shots.length}"><div class="car-track">${slides}</div><button type="button" class="car-btn prev" data-c-dir="-1" aria-label="Previous media">&lsaquo;</button><button type="button" class="car-btn next" data-c-dir="1" aria-label="Next media">&rsaquo;</button><div class="car-dots">${dots}</div></div>`;
+}
+function moveCarousel(car,nextIdx){
+  const len=+car.dataset.len||1;
+  const idx=(nextIdx+len)%len;
+  car.dataset.idx=idx;
+  const track=$(".car-track",car);
+  if(track)track.style.transform=`translateX(-${idx*100}%)`;
+  $$(".car-dot",car).forEach((d,i)=>d.classList.toggle("on",i===idx));
+  $$(".car-slide",car).forEach((s,i)=>{
+    const v=$("video",s);
+    if(v){if(i===idx)v.play().catch(()=>{});else v.pause()}
+  });
+}
 const ico=n=>{n=n.replace("Adobe ","");const w=n.split(" ");return w.length>1?w.map(x=>x[0]).join("").slice(0,2):n.slice(0,2)};
 const FIG=`<svg viewBox="0 0 260 340" role="img" aria-label="Pencil sketch of Sarvesh holding a game controller"><g fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse class="d" cx="130" cy="88" rx="36" ry="40" fill="#fff"/><path class="d" d="M95 82C96 44 164 42 166 82C150 62 116 62 95 82Z" fill="#262626"/><circle cx="118" cy="92" r="2.6" fill="#262626"/><circle cx="143" cy="92" r="2.6" fill="#262626"/><path class="d" d="M120 106Q131 115 142 106"/><path class="d" d="M96 152Q130 140 164 152L170 242H90Z" fill="#fff"/><path class="d" d="M97 158L70 212L106 228M163 158L190 212L154 228"/><path class="d" d="M100 224h60a10 10 0 0 1 10 12l-4 14a8 8 0 0 1-14 2l-4-8h-36l-4 8a8 8 0 0 1-14-2l-4-14a10 10 0 0 1 10-12z" fill="#fff"/><path class="d" d="M112 232v10M107 237h10M148 234h.1M156 238h.1"/><path class="d" d="M106 242L100 312M156 242L164 312M90 313h20M154 313h22"/><path class="d" d="M60 320H210" stroke-width="2"/><path class="d" d="M80 326l10-6M100 326l10-6M120 326l10-6M140 326l10-6M160 326l10-6M180 326l10-6" stroke-width="1.5" opacity=".5"/></g></svg>`.replace(/class="d"/g,'class="d" pathLength="1"');
 const heroHTML=()=>`<div class="hero"><div><h1>SARVESH K</h1><p class="role">Game Developer | Game Designer | VR/AR Developer | 3D Artist</p><p class="tag">Turning Ideas Into Interactive Experiences.</p><div class="row"><button class="btn pri" data-act="start">Start Exploring</button><button class="btn" data-act="projects">View Projects</button><a class="btn" href="${RESUME_URL}" target="_blank" rel="noopener">Resume</a></div><p class="hints"><span class="desk-only">Move with WASD or arrow keys. Press E to interact.</span><span class="touch-only">Use the on-screen pad. Tap objects to interact.</span> Prefer a normal page? Use the Portfolio switch.</p></div><div class="fig">${FIG}</div></div>`;
 
 /* ===== PANEL CONTENT (shared by Play + Portfolio modes) ===== */
-function cardHTML(p,i){return `<article class="card"><div>${shot(p,0)}</div><div class="cb"><h3>${p.title}</h3><p>${p.desc}</p><div class="chips"><span>${p.cat}</span><span>${p.platform}</span></div><p class="meta">Tools: ${p.tools.length?p.tools.join(", "):ph("Add tools")}</p><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-proj="${i}">View Details</button></div></div></article>`}
+function cardHTML(p,i){return `<article class="card"><div>${carouselHTML(p,false)}</div><div class="cb"><h3>${p.title}</h3><p>${p.desc}</p><div class="chips"><span>${p.cat}</span><span>${p.platform}</span></div><p class="meta">Tools: ${p.tools.length?p.tools.join(", "):ph("Add tools")}</p><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-proj="${i}">View Details</button></div></div></article>`}
 const projectsHTML=()=>`<div class="grid">${PROJECTS.map(cardHTML).join("")}</div>`;
 function skillsHTML(){const grp=(label,learning)=>{const cs=SKILLS.map(s=>({...s,t:s.t.filter(x=>LEARNING.includes(x)===learning)})).filter(s=>s.t.length);return cs.length?`<p class="sub">${label}</p>`+cs.map(s=>`<div class="cat"><h3>${s.c}</h3><p>${s.d}</p><div class="tools">${s.t.map(t=>`<div class="tool"><span class="ico">${ico(t)}</span>${t}</div>`).join("")}</div></div>`).join(""):""};return grp("Tools I use",false)+grp("Currently learning",true)}
 const aboutHTML=()=>`<div class="two"><div class="fig">${FIG}</div><div><p>${INTRO}</p><p class="sub">Areas of interest</p><div class="chips"><span>Game development</span><span>Interactive experiences</span><span>3D design</span></div><p class="sub">Development interests</p><div class="chips"><span>Game engines</span><span>Visual design</span><span>Experimentation</span></div></div></div>`;
@@ -182,10 +223,10 @@ const IC={mail:'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',phone:'<path d="M5 3h4l2 
 function contactHTML(){const L=(ic,name,val,href,hint)=>val?`<a class="lk" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${val}</small></span></a>`:`<div class="lk"><svg viewBox="0 0 24 24">${IC[ic]}</svg><span>${name}<small>${ph(hint)}</small></span></div>`;return `<div class="links">${L("mail","Email",CONTACT.email,"mailto:"+CONTACT.email,"Add email in CONTACT.email")}${L("phone","Phone",CONTACT.phone,"tel:"+CONTACT.phone,"+91 9363623180")}${L("wa","WhatsApp",CONTACT.whatsapp,"https://wa.me/"+CONTACT.whatsapp,"+91 9363623180")}${L("li","LinkedIn",CONTACT.linkedin,CONTACT.linkedin,"Add URL in CONTACT.linkedin")}${L("gh","GitHub",CONTACT.github,CONTACT.github)}${L("it","Itch.io",CONTACT.itch,CONTACT.itch)}</div><div class="row"><button class="btn" data-act="gohome">Back to Home</button></div>`}
 const homeHTML=()=>`<div class="two"><div class="fig">${FIG}</div><div><p class="role">Game Developer | Game Designer | VR/AR Developer | 3D Artist</p><p class="tag">Turning Ideas Into Interactive Experiences.</p><p>Walk east to find my games, tools, story and contact links.</p><div class="row"><button class="btn pri" data-act="projects">View Projects</button><a class="btn" href="${CONTACT.itch}" target="_blank" rel="noopener">Itch.io</a><a class="btn" href="${RESUME_URL}" target="_blank" rel="noopener">Resume</a></div></div></div>`;
 const PANELS={home:["Home",homeHTML],projects:["Projects",projectsHTML],skills:["Skills",skillsHTML],about:["About",aboutHTML],contact:["Contact",contactHTML]};
-let panelOpen=null,gi=0,gp=0;
+let panelOpen=null;
 function openPanel(id){panelOpen=id;$("#ptitle").textContent=PANELS[id][0];$("#pbody").innerHTML=PANELS[id][1]();show()}
-function openProject(i){panelOpen="proj";gp=i;gi=0;const p=PROJECTS[i];$("#ptitle").textContent=p.title;
- $("#pbody").innerHTML=`<div class="gal">${p.shots.length>1?'<button class="btn" data-g="-1" aria-label="Previous screenshot">&lsaquo;</button>':""}<div style="flex:1" id="gshot">${shot(p,0)}</div>${p.shots.length>1?'<button class="btn" data-g="1" aria-label="Next screenshot">&rsaquo;</button>':""}</div><p style="margin-top:14px">${p.desc}</p><dl><dt>Category</dt><dd>${p.cat}</dd><dt>Engine</dt><dd>${p.engine||ph("Add engine")}</dd><dt>Tools</dt><dd>${p.tools.length?p.tools.join(", "):ph("Add tools")}</dd><dt>Platform</dt><dd>${p.platform}</dd><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-act="projects">All projects</button></div>`;show()}
+function openProject(i){panelOpen="proj";const p=PROJECTS[i];$("#ptitle").textContent=p.title;
+ $("#pbody").innerHTML=`<div class="gal">${carouselHTML(p,true)}</div><p style="margin-top:14px">${p.desc}</p><dl><dt>Category</dt><dd>${p.cat}</dd><dt>Engine</dt><dd>${p.engine||ph("Add engine")}</dd><dt>Tools</dt><dd>${p.tools.length?p.tools.join(", "):ph("Add tools")}</dd><dt>Platform</dt><dd>${p.platform}</dd><div class="row"><a class="btn pri" href="${p.url}" target="_blank" rel="noopener">Play Game</a><button class="btn" data-act="projects">All projects</button></div>`;show()}
 function show(){resetInput();$("#veil").classList.add("on");$("#xbtn").focus();$("#pbody").scrollTop=0}
 function closePanel(){panelOpen=null;$("#veil").classList.remove("on")}
 
@@ -206,7 +247,8 @@ document.addEventListener("click",e=>{
  const m=e.target.closest(".seg [data-mode]");if(m){setMode(m.dataset.mode);return}
  const a=e.target.closest("[data-act]");if(a){e.preventDefault();act(a.dataset.act);return}
  const p=e.target.closest("[data-proj]");if(p){openProject(+p.dataset.proj);return}
- const g=e.target.closest("[data-g]");if(g){const n=PROJECTS[gp].shots.length;gi=(gi+ +g.dataset.g+n)%n;$("#gshot").innerHTML=shot(PROJECTS[gp],gi)}
+ const cd=e.target.closest("[data-c-dir]");if(cd){const car=cd.closest(".car");if(car)moveCarousel(car,(+car.dataset.idx||0)+ +cd.dataset.cDir);return}
+ const ct=e.target.closest("[data-c-to]");if(ct){const car=ct.closest(".car");if(car)moveCarousel(car,+ct.dataset.cTo);return}
 });
 $("#veil").addEventListener("click",e=>{if(e.target.id==="veil")closePanel()});
 
@@ -321,4 +363,3 @@ resize();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-//first code
